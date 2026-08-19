@@ -1,6 +1,6 @@
 modLoader="javafml"
 loaderVersion="[1,)"
-license="All rights reserved"
+license="MIT"
 
 [[mods]]
 modId="endinverse"
@@ -8,8 +8,11 @@ version="${file.jarVersion}"
 displayName="End⁻¹ (End:Inverse)"
 authors="gigaherz"
 description='''
-Small mod to apply an inventory template to all new players.
+A little mod that makes players that enter the end appear far away in the outer islands, instead of at the center.
+
+The new goal is to obtain elytra (or a whole lot of blocks), and reach the central island, where the dragon awaits for the final confrontation!
 '''
+iconFile="icon.png"
 
 [[mixins]]
     config="endinverse.mixins.json"

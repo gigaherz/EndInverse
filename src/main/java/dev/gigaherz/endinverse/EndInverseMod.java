@@ -1,7 +1,6 @@
 package dev.gigaherz.endinverse;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -10,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -22,8 +22,6 @@ import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
-
-import java.util.Objects;
 
 @Mod(EndInverseMod.MODID)
 public class EndInverseMod
@@ -54,37 +52,64 @@ public class EndInverseMod
         ev.register(DIMENSION_SETTINGS);
     }
 
-    public static @NonNull BlockPos generateTargetPos(Entity entity, BlockPos portalEntryPos, ResourceKey<Level> newDimension)
+    private static EndInverseDimensionSettings getData(ServerLevel currentLevel, ResourceKey<Level> newDimension)
     {
-        int offset = 3000;
-        float scale = 1.0f;
+        var server = currentLevel.getServer();
+        if (server == null)
+            return null;
 
-        var server = entity.level().getServer();
-        if (server != null)
+        var newLevel = server.getLevel(newDimension);
+        if (newLevel == null)
+            return null;
+
+        var dimType = newLevel.dimensionTypeRegistration();
+        var dimTypeKey = dimType.getKey();
+        if (dimTypeKey == null)
+            return null;
+
+        return server.registryAccess()
+                .lookupOrThrow(Registries.DIMENSION_TYPE)
+                .getData(DIMENSION_SETTINGS, dimTypeKey);
+    }
+
+    private static @NonNull BlockPos findPortalCenter(ServerLevel currentLevel, BlockPos portalEntryPos)
+    {
+        var searchPos = portalEntryPos;
+
+        if (currentLevel.getBlockState(searchPos.east()).is(Blocks.END_PORTAL_FRAME))
         {
-            var newLevel = server.getLevel(newDimension);
-            if (newLevel != null)
-            {
-                var dimType = newLevel.dimensionTypeRegistration();
-                var dimTypeKey = dimType.getKey();
-                if (dimTypeKey != null)
-                {
-                    var data = server.registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE).getData(DIMENSION_SETTINGS, dimTypeKey);
-                    if (data != null)
-                    {
-                        offset = data.offset();
-                        scale = data.scale();
-                    }
-                }
-            }
+            searchPos = searchPos.west();
+        }
+        else if (currentLevel.getBlockState(searchPos.west()).is(Blocks.END_PORTAL_FRAME))
+        {
+            searchPos = searchPos.east();
         }
 
-        var dir = new Vec3(portalEntryPos.getX()+0.5f, 0, portalEntryPos.getZ()+0.5f).normalize();
+        if (currentLevel.getBlockState(searchPos.north()).is(Blocks.END_PORTAL_FRAME))
+        {
+            searchPos = searchPos.south();
+        }
+        else if (currentLevel.getBlockState(searchPos.south()).is(Blocks.END_PORTAL_FRAME))
+        {
+            searchPos = searchPos.north();
+        }
+
+        return searchPos;
+    }
+
+    public static @NonNull BlockPos generateTargetPos(ServerLevel currentLevel, Entity entity, BlockPos portalEntryPos, ResourceKey<Level> newDimension)
+    {
+        var data = getData(currentLevel, newDimension);
+        var offset = data != null ? data.offset() : 3000;
+        var scale = data != null ? data.scale() : 1.0f;
+
+        var searchPos = findPortalCenter(currentLevel, portalEntryPos);
+        var dir = new Vec3(searchPos.getX()+0.5f, 0, searchPos.getZ()+0.5f).normalize();
 
         var targetPos = BlockPos.ZERO.offset(
-                (int) (dir.x() * offset + portalEntryPos.getX() * scale),
+                (int) (dir.x() * offset + searchPos.getX() * scale),
                 50,
-                (int) (dir.z() * offset + portalEntryPos.getX() * scale)
+                (int) (dir.z() * offset + searchPos.getX() * scale)
         );
 
         if (entity instanceof Player player)

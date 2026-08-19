@@ -24,11 +24,13 @@ public class EndPortalBlockMixin
 {
     @WrapOperation(method="getPortalDestination(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/portal/TeleportTransition;",
             at=@At(value = "FIELD", opcode = Opcodes.GETSTATIC, target = "Lnet/minecraft/server/level/ServerLevel;END_SPAWN_POINT:Lnet/minecraft/core/BlockPos;"))
-    public BlockPos endinverse$getPortalDestination$swapDestination(Operation<BlockPos> original,
-                                @Local(argsOnly = true, name = "entity") Entity entity,
-                                @Local(argsOnly = true, name = "portalEntryPos") BlockPos portalEntryPos,
-                                @Local(name = "newDimension") ResourceKey<Level> newDimension)
+    public BlockPos endinverse$getPortalDestination$swapDestination(
+            Operation<BlockPos> original,
+            @Local(argsOnly = true, name = "currentLevel") ServerLevel currentLevel,
+            @Local(argsOnly = true, name = "entity") Entity entity,
+            @Local(argsOnly = true, name = "portalEntryPos") BlockPos portalEntryPos,
+            @Local(name = "newDimension") ResourceKey<Level> newDimension)
     {
-        return EndInverseMod.generateTargetPos(entity, portalEntryPos, newDimension);
+        return EndInverseMod.generateTargetPos(currentLevel, entity, portalEntryPos, newDimension);
     }
 }
