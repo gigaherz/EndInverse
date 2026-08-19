@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All rights reserved"
+
+[[mods]]
+modId="endinverse"
+version="${file.jarVersion}"
+displayName="End⁻¹ (End:Inverse)"
+authors="gigaherz"
+description='''
+Small mod to apply an inventory template to all new players.
+'''
+
+[[mixins]]
+    config="endinverse.mixins.json"
+
+[[dependencies.endinverse]]
+    modId="neoforge"
+    type="required"
+    versionRange="[26.2,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.endinverse]]
+    modId="minecraft"
+    type="required"
+    versionRange="[26.2,)"
+    ordering="NONE"
+    side="BOTH"

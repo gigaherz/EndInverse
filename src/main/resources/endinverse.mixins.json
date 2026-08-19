@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.gigaherz.endinverse.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [ "EndPortalBlockMixin", "EndGatewayBlockMixin" ],
+  "client": [ ],
+  "server": [ ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
