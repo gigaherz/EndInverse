@@ -5,11 +5,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -28,7 +30,7 @@ public class EndInverseMod
 {
     public static final String MODID = "endinverse";
 
-    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, MODID);
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<BlockPos>>
             PLAYER_END_SPAWN = ATTACHMENT_TYPES.register("player_end_spawn", () -> AttachmentType.builder(() -> new BlockPos(10000,50,0))
@@ -55,15 +57,13 @@ public class EndInverseMod
     private static EndInverseDimensionSettings getData(ServerLevel currentLevel, ResourceKey<Level> newDimension)
     {
         var server = currentLevel.getServer();
-        if (server == null)
-            return null;
 
         var newLevel = server.getLevel(newDimension);
         if (newLevel == null)
             return null;
 
         var dimType = newLevel.dimensionTypeRegistration();
-        var dimTypeKey = dimType.getKey();
+        var dimTypeKey = dimType.key();
         if (dimTypeKey == null)
             return null;
 
@@ -130,5 +130,28 @@ public class EndInverseMod
             targetPos = Vec3.atCenterOf(player.getData(EndInverseMod.PLAYER_END_SPAWN));
 
         return targetPos;
+    }
+
+    public static Vec3 getRandomTarget(ServerLevel serverLevel, BlockPos portalEntryPos)
+    {
+        var origin = new Vec3(portalEntryPos.getX()+0.5f, 0, portalEntryPos.getZ()+0.5f);
+        var offset = origin.length();
+
+        var random = serverLevel.getRandom();
+        var distance = random.nextFloat() * (offset - 1000) + 1000;
+        var angle = random.nextFloat() * Mth.TWO_PI;
+
+        var targetPos = new BlockPos(
+                (int) (Mth.cos(angle) * distance),
+                portalEntryPos.getY(),
+                (int) (Mth.sin(angle) * distance)
+        );
+
+        var adjustedPos = TheEndGatewayBlockEntity.findOrCreateValidTeleportPos(serverLevel, targetPos).above();
+
+        if (serverLevel.getBlockState(adjustedPos.below()).isAir())
+            serverLevel.setBlock(adjustedPos.below(), Blocks.END_STONE.defaultBlockState(), 3);
+
+        return Vec3.atBottomCenterOf(adjustedPos);
     }
 }

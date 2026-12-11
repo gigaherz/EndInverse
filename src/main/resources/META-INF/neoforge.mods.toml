@@ -20,13 +20,13 @@ iconFile="icon.png"
 [[dependencies.endinverse]]
     modId="neoforge"
     type="required"
-    versionRange="[26.2,)"
+    versionRange="[26.4,)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.endinverse]]
     modId="minecraft"
     type="required"
-    versionRange="[26.2,)"
+    versionRange="[26.4,)"
     ordering="NONE"
     side="BOTH"
