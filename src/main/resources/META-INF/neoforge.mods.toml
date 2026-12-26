@@ -12,7 +12,7 @@ A little mod that makes players that enter the end appear far away in the outer 
 
 The new goal is to obtain elytra (or a whole lot of blocks), and reach the central island, where the dragon awaits for the final confrontation!
 '''
-iconFile="icon.png"
+logoFile="icon.png"
 
 [[mixins]]
     config="endinverse.mixins.json"
@@ -20,13 +20,13 @@ iconFile="icon.png"
 [[dependencies.endinverse]]
     modId="neoforge"
     type="required"
-    versionRange="[26.4,)"
+    versionRange="[21.1,)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.endinverse]]
     modId="minecraft"
     type="required"
-    versionRange="[26.4,)"
+    versionRange="[1.21.1,)"
     ordering="NONE"
     side="BOTH"

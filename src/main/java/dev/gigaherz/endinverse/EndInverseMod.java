@@ -2,13 +2,12 @@ package dev.gigaherz.endinverse;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
+import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
@@ -22,8 +21,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jetbrains.annotations.Nullable;
 
 @Mod(EndInverseMod.MODID)
 public class EndInverseMod
@@ -34,11 +33,11 @@ public class EndInverseMod
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<BlockPos>>
             PLAYER_END_SPAWN = ATTACHMENT_TYPES.register("player_end_spawn", () -> AttachmentType.builder(() -> new BlockPos(10000,50,0))
-            .serialize(BlockPos.CODEC.fieldOf("pos"))
+            .serialize(BlockPos.CODEC)
             .build());
 
     public static final DataMapType<DimensionType, EndInverseDimensionSettings> DIMENSION_SETTINGS = DataMapType.builder(
-            Identifier.fromNamespaceAndPath(MODID, "dimension_settings"),
+            ResourceLocation.fromNamespaceAndPath(MODID, "dimension_settings"),
             Registries.DIMENSION_TYPE,
             EndInverseDimensionSettings.CODEC
     ).build();
@@ -54,16 +53,16 @@ public class EndInverseMod
         ev.register(DIMENSION_SETTINGS);
     }
 
-    private static EndInverseDimensionSettings getData(ServerLevel currentLevel, ResourceKey<Level> newDimension)
+    private static EndInverseDimensionSettings getData(ServerLevel currentLevel)
     {
         var server = currentLevel.getServer();
 
-        var newLevel = server.getLevel(newDimension);
+        var newLevel = server.getLevel(Level.END);
         if (newLevel == null)
             return null;
 
         var dimType = newLevel.dimensionTypeRegistration();
-        var dimTypeKey = dimType.key();
+        var dimTypeKey = dimType.getKey();
         if (dimTypeKey == null)
             return null;
 
@@ -97,9 +96,9 @@ public class EndInverseMod
         return searchPos;
     }
 
-    public static @NonNull BlockPos generateTargetPos(ServerLevel currentLevel, Entity entity, BlockPos portalEntryPos, ResourceKey<Level> newDimension)
+    public static @NonNull BlockPos generateTargetPos(ServerLevel currentLevel, Entity entity, BlockPos portalEntryPos)
     {
-        var data = getData(currentLevel, newDimension);
+        var data = getData(currentLevel);
         var offset = data != null ? data.offset() : 3000;
         var scale = data != null ? data.scale() : 1.0f;
 
